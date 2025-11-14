@@ -133,7 +133,16 @@ const ChatApp = () => {
 
         {/* Contacts List */}
         <div className="flex-1 overflow-y-auto">
-          {filteredContacts.map((contact) => (
+          {loading ? (
+            <div className="flex items-center justify-center h-64">
+              <Loader2 className="w-8 h-8 text-teal-700 animate-spin" />
+            </div>
+          ) : filteredContacts.length === 0 ? (
+            <div className="flex items-center justify-center h-64 text-gray-500">
+              No contacts found
+            </div>
+          ) : (
+            filteredContacts.map((contact) => (
             <div
               key={contact.wa_id}
               onClick={() => setSelectedContact(contact)}
