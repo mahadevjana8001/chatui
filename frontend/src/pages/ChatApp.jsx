@@ -254,6 +254,7 @@ const ChatApp = () => {
                   </div>
                 ))}
                 <div ref={messagesEndRef} />
+                <div ref={messagesEndRef} />
               </div>
             </div>
 
