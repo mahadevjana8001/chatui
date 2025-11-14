@@ -259,22 +259,22 @@ const ChatApp = () => {
             </div>
 
             {/* Message Input */}
-            <div className="bg-white border-t border-gray-200 px-6 py-3">
-              <div className="flex items-center gap-3">
-                <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+            <div className="bg-white border-t border-gray-200 px-3 md:px-6 py-3">
+              <div className="flex items-center gap-2 md:gap-3">
+                <button className="p-2 hover:bg-gray-100 rounded-full transition-colors hidden md:block">
                   <Smile className="w-6 h-6 text-gray-500" />
                 </button>
                 <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-                  <Paperclip className="w-6 h-6 text-gray-500" />
+                  <Paperclip className="w-5 h-5 md:w-6 md:h-6 text-gray-500" />
                 </button>
                 <input
                   type="text"
                   placeholder="Type a message"
                   disabled
-                  className="flex-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent cursor-not-allowed"
+                  className="flex-1 px-3 md:px-4 py-2 md:py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent cursor-not-allowed"
                 />
-                <button className="p-3 bg-teal-700 hover:bg-teal-800 text-white rounded-full transition-colors" disabled>
-                  <Send className="w-5 h-5" />
+                <button className="p-2 md:p-3 bg-teal-700 hover:bg-teal-800 text-white rounded-full transition-colors" disabled>
+                  <Send className="w-4 h-4 md:w-5 md:h-5" />
                 </button>
               </div>
             </div>
