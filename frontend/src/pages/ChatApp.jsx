@@ -407,7 +407,10 @@ const ChatApp = () => {
                 <button className="p-2 hover:bg-gray-100 rounded-full transition-colors hidden md:block">
                   <Smile className="w-6 h-6 text-gray-500" />
                 </button>
-                <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                <button 
+                  onClick={() => setShowAttachmentPopup(true)}
+                  className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+                >
                   <Paperclip className="w-5 h-5 md:w-6 md:h-6 text-gray-500" />
                 </button>
                 <input
