@@ -16,17 +16,40 @@ const ChatApp = () => {
   const [hasMoreMessages, setHasMoreMessages] = useState(true);
 
   useEffect(() => {
-    // Load mock contacts
-    setContacts(mockContacts);
+    // Simulate loading contacts
+    setLoading(true);
+    setTimeout(() => {
+      setContacts(mockContacts);
+      setLoading(false);
+    }, 800);
   }, []);
 
   useEffect(() => {
     if (selectedContact) {
       // Load messages for selected contact
-      const contactMessages = mockMessages[selectedContact.wa_id] || [];
-      setMessages(contactMessages.reverse()); // Reverse to show oldest first
+      setLoadingMessages(true);
+      setTimeout(() => {
+        const contactMessages = mockMessages[selectedContact.wa_id] || [];
+        setMessages(contactMessages.reverse()); // Reverse to show oldest first
+        setLoadingMessages(false);
+        setHasMoreMessages(false);
+      }, 500);
     }
   }, [selectedContact]);
+
+  // Handle scroll for infinite scroll (load older messages)
+  const handleScroll = (e) => {
+    const container = e.target;
+    if (container.scrollTop === 0 && hasMoreMessages && !loadingMoreMessages) {
+      // User scrolled to top - load more messages
+      setLoadingMoreMessages(true);
+      // Simulate loading more messages
+      setTimeout(() => {
+        setLoadingMoreMessages(false);
+        // In real implementation, this would fetch from API with next_page_url
+      }, 1000);
+    }
+  };
 
   useEffect(() => {
     // Scroll to bottom when messages change
