@@ -1,0 +1,247 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { Phone, RefreshCw, MoreVertical, Paperclip, Smile, Send, Check, CheckCheck, Search, Plus } from 'lucide-react';
+import { mockContacts, mockMessages } from '../mock';
+
+const ChatApp = () => {
+  const [contacts, setContacts] = useState([]);
+  const [selectedContact, setSelectedContact] = useState(null);
+  const [messages, setMessages] = useState([]);
+  const [activeTab, setActiveTab] = useState('Active');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [loading, setLoading] = useState(false);
+  const messagesEndRef = useRef(null);
+  const chatContainerRef = useRef(null);
+
+  useEffect(() => {
+    // Load mock contacts
+    setContacts(mockContacts);
+  }, []);
+
+  useEffect(() => {
+    if (selectedContact) {
+      // Load messages for selected contact
+      const contactMessages = mockMessages[selectedContact.wa_id] || [];
+      setMessages(contactMessages.reverse()); // Reverse to show oldest first
+    }
+  }, [selectedContact]);
+
+  useEffect(() => {
+    // Scroll to bottom when messages change
+    if (messagesEndRef.current) {
+      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    }
+  }, [messages]);
+
+  const getInitials = (name) => {
+    if (!name) return '?';
+    return name.charAt(0).toUpperCase();
+  };
+
+  const getAvatarColor = (waId) => {
+    const colors = ['#7c3aed', '#2563eb', '#059669', '#dc2626', '#ea580c'];
+    const index = parseInt(waId?.slice(-1) || '0') % colors.length;
+    return colors[index];
+  };
+
+  const formatTime = (time) => {
+    return time?.substring(0, 5) || '';
+  };
+
+  const renderMessageStatus = (status) => {
+    if (status === '3') {
+      return <CheckCheck className="w-4 h-4 text-blue-400" />;
+    } else if (status === '1') {
+      return <Check className="w-4 h-4 text-gray-400" />;
+    }
+    return null;
+  };
+
+  const filteredContacts = contacts.filter(contact => 
+    contact.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    contact.wa_id?.includes(searchQuery)
+  );
+
+  return (
+    <div className="flex h-screen bg-gray-100 overflow-hidden">
+      {/* Left Sidebar */}
+      <div className="w-80 bg-white border-r border-gray-200 flex flex-col">
+        {/* Header */}
+        <div className="p-4 border-b border-gray-200">
+          <div className="flex items-center justify-between mb-4">
+            <h1 className="text-lg font-semibold text-gray-800">Contacts <span className="text-gray-500 text-sm">(17)</span></h1>
+            <button className="flex items-center gap-2 bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-full text-sm font-medium transition-colors">
+              <Plus className="w-4 h-4" />
+              New Contact
+            </button>
+          </div>
+          
+          {/* Tabs */}
+          <div className="flex gap-2 mb-4">
+            {['Active', 'Requesting', 'Intervent'].map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-4 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                  activeTab === tab
+                    ? 'bg-teal-700 text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+
+          {/* Search */}
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <input
+              type="text"
+              placeholder="Search or start new chat"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+            />
+          </div>
+        </div>
+
+        {/* Contacts List */}
+        <div className="flex-1 overflow-y-auto">
+          {filteredContacts.map((contact) => (
+            <div
+              key={contact.wa_id}
+              onClick={() => setSelectedContact(contact)}
+              className={`flex items-center gap-3 p-4 cursor-pointer hover:bg-gray-50 transition-colors border-b border-gray-100 ${
+                selectedContact?.wa_id === contact.wa_id ? 'bg-gray-50' : ''
+              }`}
+            >
+              <div 
+                className="w-12 h-12 rounded-full flex items-center justify-center text-white font-semibold text-lg flex-shrink-0"
+                style={{ backgroundColor: getAvatarColor(contact.wa_id) }}
+              >
+                {getInitials(contact.name)}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-1">
+                  <h3 className="font-medium text-gray-900 truncate">{contact.name || 'Unknown'}</h3>
+                  {contact.is_saved_contact && <span className="text-yellow-500">⚠️</span>}
+                </div>
+                <p className="text-sm text-gray-500 truncate">No message</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Connection Status */}
+        <div className="p-4 border-t border-gray-200">
+          <div className="flex items-center gap-2 text-sm">
+            <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+            <span className="text-gray-700">Connected</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Chat Area */}
+      <div className="flex-1 flex flex-col">
+        {selectedContact ? (
+          <>
+            {/* Chat Header */}
+            <div className="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div 
+                  className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold"
+                  style={{ backgroundColor: getAvatarColor(selectedContact.wa_id) }}
+                >
+                  {getInitials(selectedContact.name)}
+                </div>
+                <div>
+                  <h2 className="font-semibold text-gray-900">{selectedContact.name || 'Unknown'} {selectedContact.is_saved_contact && '⚠️'}</h2>
+                  <p className="text-sm text-gray-500">{selectedContact.wa_id}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3">
+                <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                  <Phone className="w-5 h-5 text-gray-600" />
+                </button>
+                <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                  <RefreshCw className="w-5 h-5 text-gray-600" />
+                </button>
+                <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                  <MoreVertical className="w-5 h-5 text-gray-600" />
+                </button>
+              </div>
+            </div>
+
+            {/* Messages */}
+            <div 
+              ref={chatContainerRef}
+              className="flex-1 overflow-y-auto p-6"
+              style={{ 
+                backgroundImage: 'linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px)',
+                backgroundSize: '100% 20px',
+                backgroundColor: '#e5ddd5'
+              }}
+            >
+              <div className="max-w-5xl mx-auto space-y-3">
+                {messages.map((message, index) => (
+                  <div
+                    key={message.id}
+                    className={`flex ${message.type === 'outgoing' ? 'justify-end' : 'justify-start'}`}
+                  >
+                    <div
+                      className={`max-w-md px-4 py-2 rounded-lg shadow-sm ${
+                        message.type === 'outgoing'
+                          ? 'bg-green-100 text-gray-800'
+                          : 'bg-white text-gray-800'
+                      }`}
+                    >
+                      {message.type === 'outgoing' && message.agent_id && (
+                        <p className="text-xs text-green-700 font-medium mb-1">OWNER</p>
+                      )}
+                      <p className="text-sm break-words">{message.body}</p>
+                      <div className="flex items-center justify-end gap-1 mt-1">
+                        <span className="text-xs text-gray-500">{formatTime(message.time)}</span>
+                        {message.type === 'outgoing' && renderMessageStatus(message.message_deliver)}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <div ref={messagesEndRef} />
+              </div>
+            </div>
+
+            {/* Message Input */}
+            <div className="bg-white border-t border-gray-200 px-6 py-3">
+              <div className="flex items-center gap-3">
+                <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                  <Smile className="w-6 h-6 text-gray-500" />
+                </button>
+                <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
+                  <Paperclip className="w-6 h-6 text-gray-500" />
+                </button>
+                <input
+                  type="text"
+                  placeholder="Type a message"
+                  disabled
+                  className="flex-1 px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent cursor-not-allowed"
+                />
+                <button className="p-3 bg-teal-700 hover:bg-teal-800 text-white rounded-full transition-colors" disabled>
+                  <Send className="w-5 h-5" />
+                </button>
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="flex-1 flex items-center justify-center bg-gray-50">
+            <div className="text-center bg-white px-12 py-10 rounded-lg shadow-sm">
+              <h2 className="text-2xl font-normal text-gray-800 mb-3">Welcome to WhatsApp Chat</h2>
+              <p className="text-gray-500">Select a contact to start chatting</p>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ChatApp;
