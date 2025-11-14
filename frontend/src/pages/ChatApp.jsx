@@ -184,6 +184,14 @@ const ChatApp = () => {
             {/* Chat Header */}
             <div className="bg-white border-b border-gray-200 px-4 md:px-6 py-3 md:py-4 flex items-center justify-between">
               <div className="flex items-center gap-3">
+                <button 
+                  onClick={() => setSelectedContact(null)}
+                  className="md:hidden p-2 hover:bg-gray-100 rounded-full transition-colors mr-2"
+                >
+                  <svg className="w-6 h-6 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                  </svg>
+                </button>
                 <div 
                   className="w-10 h-10 rounded-full flex items-center justify-center text-white font-semibold"
                   style={{ backgroundColor: getAvatarColor(selectedContact.wa_id) }}
@@ -191,11 +199,11 @@ const ChatApp = () => {
                   {getInitials(selectedContact.name)}
                 </div>
                 <div>
-                  <h2 className="font-semibold text-gray-900">{selectedContact.name || 'Unknown'} {selectedContact.is_saved_contact && '⚠️'}</h2>
-                  <p className="text-sm text-gray-500">{selectedContact.wa_id}</p>
+                  <h2 className="font-semibold text-gray-900 text-sm md:text-base">{selectedContact.name || 'Unknown'} {selectedContact.is_saved_contact && '⚠️'}</h2>
+                  <p className="text-xs md:text-sm text-gray-500">{selectedContact.wa_id}</p>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2 md:gap-3">
                 <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
                   <Phone className="w-5 h-5 text-gray-600" />
                 </button>
