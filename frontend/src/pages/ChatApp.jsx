@@ -221,7 +221,9 @@ const ChatApp = () => {
   };
 
   return (
-    <div className="flex h-screen bg-gray-100 overflow-hidden">
+    <>
+      <AttachmentPopup />
+      <div className="flex h-screen bg-gray-100 overflow-hidden">
       {/* Left Sidebar */}
       <div className={`w-full md:w-80 bg-white border-r border-gray-200 flex flex-col ${selectedContact ? 'hidden md:flex' : 'flex'}`}>
         {/* Header */}
