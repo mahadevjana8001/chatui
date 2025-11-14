@@ -1,6 +1,9 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Phone, RefreshCw, MoreVertical, Paperclip, Smile, Send, Check, CheckCheck, Search, Plus, Loader2 } from 'lucide-react';
-import { mockContacts, mockMessages } from '../mock';
+import { Phone, RefreshCw, MoreVertical, Paperclip, Smile, Send, Check, CheckCheck, Search, Plus, Loader2, X, Image as ImageIcon, FileText, Video, Music } from 'lucide-react';
+import axios from 'axios';
+
+const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
+const API = `${BACKEND_URL}/api`;
 
 const ChatApp = () => {
   const [contacts, setContacts] = useState([]);
@@ -11,9 +14,12 @@ const ChatApp = () => {
   const [loading, setLoading] = useState(true);
   const [loadingMessages, setLoadingMessages] = useState(false);
   const [loadingMoreMessages, setLoadingMoreMessages] = useState(false);
+  const [showAttachmentPopup, setShowAttachmentPopup] = useState(false);
   const messagesEndRef = useRef(null);
   const chatContainerRef = useRef(null);
-  const [hasMoreMessages, setHasMoreMessages] = useState(true);
+  const [nextContactsPage, setNextContactsPage] = useState(null);
+  const [nextMessagesPage, setNextMessagesPage] = useState(null);
+  const [isLoadingMoreContacts, setIsLoadingMoreContacts] = useState(false);
 
   useEffect(() => {
     // Simulate loading contacts
