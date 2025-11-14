@@ -164,7 +164,8 @@ const ChatApp = () => {
                 <p className="text-sm text-gray-500 truncate">No message</p>
               </div>
             </div>
-          ))}
+          ))
+          )}
         </div>
 
         {/* Connection Status */}
