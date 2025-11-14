@@ -434,7 +434,8 @@ const ChatApp = () => {
           </div>
         )}
       </div>
-    </div>
+      </div>
+    </>
   );
 };
 
