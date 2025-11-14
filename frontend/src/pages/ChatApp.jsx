@@ -21,39 +21,118 @@ const ChatApp = () => {
   const [nextMessagesPage, setNextMessagesPage] = useState(null);
   const [isLoadingMoreContacts, setIsLoadingMoreContacts] = useState(false);
 
-  useEffect(() => {
-    // Simulate loading contacts
+  // Fetch ALL contacts by following pagination
+  const fetchAllContacts = async () => {
     setLoading(true);
-    setTimeout(() => {
-      setContacts(mockContacts);
+    try {
+      let allContacts = [];
+      let currentPage = 1;
+      let hasMore = true;
+
+      while (hasMore) {
+        const response = await axios.get(`${API}/chat-contacts?page=${currentPage}`);
+        const data = response.data.data;
+        
+        if (data.data && data.data.length > 0) {
+          allContacts = [...allContacts, ...data.data];
+        }
+        
+        // Check if there's a next page
+        if (data.next_page_url) {
+          currentPage++;
+        } else {
+          hasMore = false;
+        }
+      }
+      
+      setContacts(allContacts);
+    } catch (error) {
+      console.error('Error fetching contacts:', error);
+    } finally {
       setLoading(false);
-    }, 800);
+    }
+  };
+
+  useEffect(() => {
+    fetchAllContacts();
   }, []);
+
+  // Fetch messages for selected contact
+  const fetchMessages = async (waId, page = 1) => {
+    setLoadingMessages(true);
+    try {
+      // Encode WhatsApp ID to base64
+      const encodedWaId = btoa(waId);
+      const response = await axios.get(`${API}/contact-chat/${encodedWaId}?page=${page}`);
+      const data = response.data.data;
+      
+      if (data.data && data.data.length > 0) {
+        // Messages come newest first, reverse to show oldest at top
+        setMessages(data.data.reverse());
+        setNextMessagesPage(data.next_page_url);
+      } else {
+        setMessages([]);
+        setNextMessagesPage(null);
+      }
+    } catch (error) {
+      console.error('Error fetching messages:', error);
+      setMessages([]);
+    } finally {
+      setLoadingMessages(false);
+    }
+  };
 
   useEffect(() => {
     if (selectedContact) {
-      // Load messages for selected contact
-      setLoadingMessages(true);
-      setTimeout(() => {
-        const contactMessages = mockMessages[selectedContact.wa_id] || [];
-        setMessages(contactMessages.reverse()); // Reverse to show oldest first
-        setLoadingMessages(false);
-        setHasMoreMessages(false);
-      }, 500);
+      fetchMessages(selectedContact.wa_id);
     }
   }, [selectedContact]);
 
-  // Handle scroll for infinite scroll (load older messages)
-  const handleScroll = (e) => {
+  // Scroll to bottom when messages load
+  useEffect(() => {
+    if (messages.length > 0 && !loadingMessages && chatContainerRef.current) {
+      // Scroll to bottom on initial load
+      chatContainerRef.current.scrollTop = chatContainerRef.current.scrollHeight;
+    }
+  }, [messages, loadingMessages]);
+
+  // Handle scroll for infinite scroll (load older messages from top)
+  const handleScroll = async (e) => {
     const container = e.target;
-    if (container.scrollTop === 0 && hasMoreMessages && !loadingMoreMessages) {
-      // User scrolled to top - load more messages
+    
+    // Check if scrolled to top
+    if (container.scrollTop === 0 && nextMessagesPage && !loadingMoreMessages) {
       setLoadingMoreMessages(true);
-      // Simulate loading more messages
-      setTimeout(() => {
+      
+      const previousScrollHeight = container.scrollHeight;
+      
+      try {
+        // Extract page number from next_page_url
+        const url = new URL(nextMessagesPage);
+        const pageParam = url.searchParams.get('page');
+        
+        if (pageParam && selectedContact) {
+          const encodedWaId = btoa(selectedContact.wa_id);
+          const response = await axios.get(`${API}/contact-chat/${encodedWaId}?page=${pageParam}`);
+          const data = response.data.data;
+          
+          if (data.data && data.data.length > 0) {
+            // Prepend older messages
+            setMessages(prev => [...data.data.reverse(), ...prev]);
+            setNextMessagesPage(data.next_page_url);
+            
+            // Maintain scroll position
+            setTimeout(() => {
+              const newScrollHeight = container.scrollHeight;
+              container.scrollTop = newScrollHeight - previousScrollHeight;
+            }, 0);
+          }
+        }
+      } catch (error) {
+        console.error('Error loading more messages:', error);
+      } finally {
         setLoadingMoreMessages(false);
-        // In real implementation, this would fetch from API with next_page_url
-      }, 1000);
+      }
     }
   };
 
