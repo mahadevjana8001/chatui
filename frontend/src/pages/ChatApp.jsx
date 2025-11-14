@@ -172,6 +172,54 @@ const ChatApp = () => {
     contact.wa_id?.includes(searchQuery)
   );
 
+  // Attachment popup component
+  const AttachmentPopup = () => {
+    if (!showAttachmentPopup) return null;
+
+    return (
+      <div className="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center" onClick={() => setShowAttachmentPopup(false)}>
+        <div className="bg-white rounded-lg shadow-xl p-6 w-80" onClick={(e) => e.stopPropagation()}>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-lg font-semibold text-gray-800">Attach File</h3>
+            <button onClick={() => setShowAttachmentPopup(false)} className="text-gray-400 hover:text-gray-600">
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          
+          <div className="space-y-2">
+            <button className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors text-left">
+              <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center">
+                <ImageIcon className="w-5 h-5 text-purple-600" />
+              </div>
+              <span className="text-gray-700 font-medium">Photos & Videos</span>
+            </button>
+            
+            <button className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors text-left">
+              <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                <FileText className="w-5 h-5 text-blue-600" />
+              </div>
+              <span className="text-gray-700 font-medium">Document</span>
+            </button>
+            
+            <button className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors text-left">
+              <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+                <Video className="w-5 h-5 text-red-600" />
+              </div>
+              <span className="text-gray-700 font-medium">Camera</span>
+            </button>
+            
+            <button className="w-full flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg transition-colors text-left">
+              <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center">
+                <Music className="w-5 h-5 text-orange-600" />
+              </div>
+              <span className="text-gray-700 font-medium">Audio</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
   return (
     <div className="flex h-screen bg-gray-100 overflow-hidden">
       {/* Left Sidebar */}
