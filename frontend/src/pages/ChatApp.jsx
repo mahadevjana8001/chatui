@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Phone, RefreshCw, MoreVertical, Paperclip, Smile, Send, Check, CheckCheck, Search, Plus } from 'lucide-react';
+import { Phone, RefreshCw, MoreVertical, Paperclip, Smile, Send, Check, CheckCheck, Search, Plus, Loader2 } from 'lucide-react';
 import { mockContacts, mockMessages } from '../mock';
 
 const ChatApp = () => {
@@ -8,9 +8,12 @@ const ChatApp = () => {
   const [messages, setMessages] = useState([]);
   const [activeTab, setActiveTab] = useState('Active');
   const [searchQuery, setSearchQuery] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadingMessages, setLoadingMessages] = useState(false);
+  const [loadingMoreMessages, setLoadingMoreMessages] = useState(false);
   const messagesEndRef = useRef(null);
   const chatContainerRef = useRef(null);
+  const [hasMoreMessages, setHasMoreMessages] = useState(true);
 
   useEffect(() => {
     // Load mock contacts
