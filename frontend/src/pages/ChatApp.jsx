@@ -211,13 +211,24 @@ const ChatApp = () => {
             {/* Messages */}
             <div 
               ref={chatContainerRef}
-              className="flex-1 overflow-y-auto p-6"
+              onScroll={handleScroll}
+              className="flex-1 overflow-y-auto p-4 md:p-6"
               style={{ 
                 backgroundImage: 'linear-gradient(rgba(0,0,0,0.03) 1px, transparent 1px)',
                 backgroundSize: '100% 20px',
                 backgroundColor: '#e5ddd5'
               }}
             >
+              {loadingMoreMessages && (
+                <div className="flex justify-center py-4">
+                  <Loader2 className="w-6 h-6 text-gray-600 animate-spin" />
+                </div>
+              )}
+              {loadingMessages ? (
+                <div className="flex items-center justify-center h-full">
+                  <Loader2 className="w-8 h-8 text-teal-700 animate-spin" />
+                </div>
+              ) : (
               <div className="max-w-5xl mx-auto space-y-3">
                 {messages.map((message, index) => (
                   <div
